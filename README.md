@@ -1,6 +1,12 @@
-# 0xNB-Search v1.5.0 — Zero-Dependency C++20 Hybrid Search Engine
+<p align="center">
+  <img src="assets/banner.svg" alt="0xNB-Search — C++20 Hybrid BM25 + Vector + Geo Search Engine" width="100%" />
+</p>
 
-`Apache-2.0` · `C++20` · `0 External Dependencies (Default)` · `Optional OpenSSL 3 TLS 1.3 + mTLS` · `AVX2 + Scalar` · `Multi-Bit RaBitQ + mmap` · `RBAC / ILS / DLS / FLS`
+<h1 align="center">0xNB-Search v1.5.0</h1>
+
+<p align="center">
+  <code>Apache-2.0</code> · <code>C++20</code> · <code>0 External Dependencies (Default)</code> · <code>Optional OpenSSL 3 TLS 1.3 + mTLS</code> · <code>AVX2 + Scalar</code> · <code>Multi-Bit RaBitQ + mmap</code> · <code>RBAC / ILS / DLS / FLS</code>
+</p>
 
 **0xNB-Search** is a clean-room, general-purpose, ultra-low-latency hybrid search engine built in pure C++20. It unifies **Block-Max WAND BM25**, **Adaptive Self-Tuning Filtered HNSW**, **Multi-Bit RaBitQ Quantization (1-bit XNOR-POPCNT + 4-bit)**, **POSIX `mmap` Disk-Backed Vectors**, **Geo-Radius & Point-in-Polygon**, **Instant Facets**, **Zero-Trust Multi-Tenant Security**, and **Crash-Safe Atomic Snapshots + WAL** inside a single zero-bloat binary with a **Zero-Overhead Opt-In** architecture.
 
@@ -65,6 +71,12 @@ make test-tls      # Release + ASan TLS 1.3, mTLS, RBAC/ILS/DLS/FLS & SIGKILL sn
   --wal-fsync
 ```
 
-## License
+---
 
-Apache License 2.0 — see `LICENSE`.
+## License & Brand
+
+Licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE) for the full text.
+
+<p align="center">
+  <sub>Built by <strong>NIBBLX (Akash Patra)</strong> · Copyright © 2026</sub>
+</p>
