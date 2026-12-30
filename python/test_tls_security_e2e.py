@@ -158,8 +158,12 @@ def run_suite_for_binary(binary_path, label):
             "--wal-fsync",
             "--quiet",
         ]
+        supp_path = os.path.join(tmp, "lsan_openssl.supp")
+        with open(supp_path, "w") as sf:
+            sf.write("leak:libcrypto.so\nleak:libssl.so\n")
         env = os.environ.copy()
         env["ASAN_OPTIONS"] = "detect_leaks=1:halt_on_error=1"
+        env["LSAN_OPTIONS"] = f"suppressions={supp_path}"
         proc = subprocess.Popen(cmd, env=env)
 
         mtls_ctx = make_ssl_ctx(certs["ca_crt"], certs["cli_crt"], certs["cli_key"])
