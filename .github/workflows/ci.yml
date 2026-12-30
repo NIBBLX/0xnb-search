@@ -1,0 +1,89 @@
+name: 0xNB-Search CI
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zero-dependency-core:
+    name: Zero-Dependency Core (TLS=0 | AVX2 + Scalar)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and test 0-dependency core (AVX2 + Scalar)
+        run: |
+          make clean
+          make all
+          make test
+          make scalar
+
+  sovereign-tls-sanitizers:
+    name: Sovereign TLS 1.3 + AEAD + ASan/UBSan/LSan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenSSL 3 dev headers
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y libssl-dev
+
+      - name: Strict -Werror -Wnull-dereference forensic compile check
+        run: |
+          mkdir -p build
+          g++ -std=c++20 -O3 -Wall -Wextra -Wpedantic -Wshadow -Wformat=2 -Wnull-dereference -Werror -DOXNB_ENABLE_TLS -Iinclude -pthread src/oxnb_search_server.cpp -o build/oxnb_search_server -lssl -lcrypto
+
+      - name: Build and run TLS=1 unit suites (AVX2 + Scalar + ASan/UBSan/LSan)
+        run: |
+          make clean
+          make TLS=1 all
+          make TLS=1 test
+          make TLS=1 scalar
+          make TLS=1 asan
+
+  e2e-redteam-security:
+    name: E2E + Red-Team Security Matrix (v4.0 + v3.0 + TLS 1.3/mTLS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OpenSSL 3 dev headers
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y libssl-dev
+
+      - name: Build Release and ASan TLS 1.3 servers
+        run: |
+          make clean
+          make TLS=1 all
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -Wno-maybe-uninitialized -Iinclude -pthread -DOXNB_ENABLE_TLS -fsanitize=address,undefined src/oxnb_search_server.cpp -o build/oxnb_search_server_tls_asan -lssl -lcrypto
+
+      - name: Run v4.0.0 Sovereign Fortress & AI-Frontier E2E (6/6)
+        run: python3 -u python/test_v4_sovereign_fortress_e2e.py
+
+      - name: Run v3.0.0 Elastic-Killer & HTTP Smuggling Red-Team E2E (5/5)
+        run: python3 -u python/test_v3_elastic_killer_e2e.py
+
+      - name: Run TLS 1.3 + mTLS Security E2E (Release + ASan/UBSan/LSan, 12/12)
+        run: python3 -u python/test_tls_security_e2e.py
+
+      - name: Run Core HTTP + Python SDK E2E (test_server_e2e.py)
+        run: python3 -u python/test_server_e2e.py
+
+      - name: Run Primary->Replica Replication, Failover & Metrics E2E (test_v2_replication_e2e.py)
+        run: python3 -u python/test_v2_replication_e2e.py
