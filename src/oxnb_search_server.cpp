@@ -481,6 +481,11 @@ bool handle_one_request(ConnStream& conn, ServerContext* ctx, std::string& raw, 
             return false;
         }
     }
+    if (hdr_end > MAX_HDR) {
+        ctx->metrics->record_error();
+        send_http(conn, 431, "Request Header Fields Too Large", json_err("Headers too large"));
+        return false;
+    }
 
     std::string_view headers(raw.data(), hdr_end);
     size_t first_eol = headers.find("\r\n");
